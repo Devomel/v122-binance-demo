@@ -40,7 +40,7 @@ class Tests(unittest.TestCase):
     def test_symbols(self):
         # client order IDs use the first 4 letters; they must not collide between symbols
         self.assertEqual(len({s[:4] for s in m.SYMBOLS}),len(m.SYMBOLS))
-        self.assertNotIn('MSFTUSDT',m.SYMBOLS)
+        for s in ('MSFTUSDT','CRWVUSDT','AMDUSDT'):self.assertNotIn(s,m.SYMBOLS)
         self.assertGreaterEqual(m.BUDGET,len(m.SYMBOLS)*m.MARGIN+10)
     def test_live_public_keepalive(self):
         try:

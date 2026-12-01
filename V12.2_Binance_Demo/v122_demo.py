@@ -10,13 +10,18 @@ import pandas as pd
 import exchange_calendars as xc
 
 BASE = 'https://demo-fapi.binance.com'
-# symbol -> leverage. Margin per position is MARGIN, so notional = MARGIN*leverage (3000 crypto, 1500 NVDA/AMZN, 750 TSLA: Demo caps TSLA at 5x).
-# MSFTUSDT is not listed on Binance Demo, so it is not traded.
-SYMBOLS = {'ETHUSDT':20, 'NVDAUSDT':10, 'SOLUSDT':20, 'BNBUSDT':20, 'XRPUSDT':20, 'TSLAUSDT':5, 'AMZNUSDT':10}
+# symbol -> leverage. Margin per position is MARGIN, so notional = MARGIN*leverage (3000 crypto, 1500 stocks/pre-IPO, 750 TSLA: Demo caps TSLA at 5x).
+# MSFTUSDT, CRWVUSDT and AMDUSDT are not listed on Binance Demo, so they are not traded.
+SYMBOLS = {'ETHUSDT':20, 'NVDAUSDT':10, 'SOLUSDT':20, 'BNBUSDT':20, 'XRPUSDT':20, 'TSLAUSDT':5, 'AMZNUSDT':10,
+           # stocks / pre-IPO (TradFi perpetuals; Demo max 10x for MSTR/COIN/PLTR/CRCL)
+           'MSTRUSDT':10, 'COINUSDT':10, 'PLTRUSDT':10, 'CRCLUSDT':10, 'SPCXUSDT':10, 'OPENAIUSDT':10,
+           # crypto
+           'BTCUSDT':20, 'BCHUSDT':20, 'ZECUSDT':20, 'HYPEUSDT':20, 'NEARUSDT':20, 'SUIUSDT':20, 'ENAUSDT':20,
+           'TAOUSDT':20, 'AVAXUSDT':20, 'AAVEUSDT':20, 'UNIUSDT':20, 'LINKUSDT':20}
 ROOT = Path(__file__).resolve().parent
 STATE = ROOT/'state.json'
 MARGIN = 150
-BUDGET = 1200  # room for one MARGIN position on every symbol at once (7*150 + reserve)
+BUDGET = 4000  # room for one MARGIN position on every symbol at once (25*150 + reserve)
 WAIT = 900_000
 HOLD = 7_200_000
 BAR = 1_800_000
