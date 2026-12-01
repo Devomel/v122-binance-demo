@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Helper on the server. Usage: v122ctl start|stop|kill|status|log|events|fills
+D=/opt/v122
+case "${1:-}" in
+  start)  rm -f $D/STOP; systemctl enable --now v122; sleep 3; systemctl --no-pager status v122 | head -5 ;;
+  stop)   systemctl is-active -q v122 || { echo "Bot is not running. Start it (v122ctl start) to process STOP, or check Demo manually."; exit 1; }
+          # graceful: cancel bot's entries, close bot's positions at market, then exit
+          sudo -u v122 touch $D/STOP; echo "STOP requested, waiting for STOP_COMPLETE (Ctrl+C to stop watching)..."
+          journalctl -u v122 -f -n 0 | grep --line-buffered -m1 STOP_COMPLETE; systemctl disable v122; echo DONE ;;
+  kill)   systemctl disable --now v122; echo "Process stopped. Orders/SL/TP may remain on Demo - check manually." ;;
+  status) systemctl --no-pager status v122 | head -5 ;;
+  log)    journalctl -u v122 -f -n 50 ;;
+  events) tail -n "${2:-30}" $D/events.csv ;;
+  fills)  cat $D/fills.csv 2>/dev/null || echo "no fills yet" ;;
+  dash)   systemctl --no-pager status v122-dash | head -5 ;;
+  *) echo "usage: v122ctl start|stop|kill|status|log|events [N]|fills|dash"; exit 1 ;;
+esac

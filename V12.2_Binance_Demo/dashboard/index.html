@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V12.2 · Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 12l4-4 3 3 6-7' fill='none' stroke='%23338ced' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+  --ring:rgba(11,11,11,.10);--wash:rgba(11,11,11,.04);
+  --series:#257de0;--pos:#257de0;--neg:#ec4647;
+  --good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--goodtxt:#006c10;--badtxt:#c42b2c;
+}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;
+  --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;
+  --ring:rgba(255,255,255,.10);--wash:rgba(255,255,255,.05);
+  --series:#338ced;--pos:#338ced;--neg:#eb6263;--goodtxt:#53c556;--badtxt:#f07374;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em}
+h1 small{color:var(--ink2);font-weight:400;font-size:13px;margin-left:8px}
+h2{font-size:14px;font-weight:600;margin:0 0 2px}
+.sub{color:var(--ink2);font-size:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--ink2);font-size:13px}
+.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--ring);font-weight:600;font-size:13px;color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink2);flex:none}
+.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.crit{background:var(--crit)}
+.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 16px}
+.seg{display:inline-flex;background:var(--surface);border-radius:8px;box-shadow:0 0 0 1px var(--ring);padding:2px}
+.seg button{border:0;background:none;color:var(--ink2);font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;cursor:pointer}
+.seg button:hover{background:var(--wash);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface);font-weight:600}
+.flabel{font-size:12px;color:var(--ink2);margin-right:6px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}
+.card{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:14px 16px;min-width:0}
+.tile .label{font-size:12px;color:var(--ink2)}
+.tile .value{display:inline-block;max-width:100%;font-size:22px;font-weight:600;margin-top:2px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .delta{font-size:12px;margin-top:2px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.up{color:var(--goodtxt)}.down{color:var(--badtxt)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.posgrid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));margin-bottom:12px}
+.posgrid .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pos-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.sym{font-size:16px;font-weight:600}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--wash);color:var(--ink2);text-transform:uppercase;letter-spacing:.03em}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.kv div span{display:block;font-size:11px;color:var(--ink2)}
+.kv div b{font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.ladder{margin:14px 0 4px}
+.ladder svg{display:block;width:100%;overflow:visible}
+.meter{height:6px;border-radius:3px;background:var(--grid);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--series);border-radius:3px}
+.empty{color:var(--ink2);font-size:13px;padding:6px 0}
+.chartcard{margin-bottom:12px}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{fill:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--surface);box-shadow:0 0 0 1px var(--ring),0 4px 16px rgba(0,0,0,.18);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .08s;z-index:5}
+.tip b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.tip span{color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--ink2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);white-space:nowrap;font-size:12px}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;vertical-align:top}
+td.num,th.num{text-align:right}
+tr:last-child td{border-bottom:0}
+.scroll{max-height:420px;overflow:auto;margin-top:8px}
+.scroll thead th{position:sticky;top:0;background:var(--surface)}
+.ev{font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;background:var(--wash);white-space:nowrap}
+.ev.sig{box-shadow:inset 3px 0 0 var(--series)}
+.ev.ok{box-shadow:inset 3px 0 0 var(--good)}
+.ev.bad{box-shadow:inset 3px 0 0 var(--crit)}
+.ev.skip{box-shadow:inset 3px 0 0 var(--warn)}
+.muted{color:var(--ink2)}
+.det{color:var(--ink2);font-size:12px;word-break:break-word}
+.banner{display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--ring),inset 4px 0 0 var(--crit);font-size:13px}
+details summary{cursor:pointer;color:var(--ink2);font-size:12px;margin-top:8px}
+.fl{border-radius:4px;padding:0 3px;margin:0 -3px}
+.flash-up{animation:fu 1s ease-out}.flash-down{animation:fd 1s ease-out}
+@keyframes fu{from{background:rgba(10,172,35,.25)}to{background:transparent}}
+@keyframes fd{from{background:rgba(220,60,61,.25)}to{background:transparent}}
+.dot.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.flash-up,.flash-down,.dot.pulse{animation:none}}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>V12.2 London <small id="subtitle">Binance Demo</small></h1></div>
+  <div class="meta">
+    <span class="pill" id="status"><span class="dot"></span><span>Завантаження…</span></span>
+    <span id="session"></span>
+    <span><span id="nextlabel">Наступна перевірка через</span> <b id="nextbar">—</b></span>
+    <span id="conn"></span>
+  </div>
+</header>
+
+<div class="banner" id="banner"></div>
+
+<div class="filters">
+  <div><span class="flabel">Період</span><span class="seg" id="f-range">
+    <button data-v="1">24 год</button><button data-v="7">7 днів</button><button data-v="30">30 днів</button><button data-v="0" aria-pressed="true">Увесь час</button>
+  </span></div>
+  <div><span class="flabel">Інструмент</span><span class="seg" id="f-sym">
+    <button data-v="" aria-pressed="true">Усі</button>
+  </span></div>
+</div>
+
+<main>
+<section class="grid kpis" id="kpis"></section>
+
+<section class="grid posgrid" id="positions"></section>
+
+<section class="card chartcard">
+  <h2>Капітал</h2>
+  <div class="sub">Баланс USDT + нереалізований PnL, точка кожні 5 хв. Сіра лінія — баланс на старті експерименту.</div>
+  <div class="chart" id="equity"></div>
+  <details><summary>Таблиця значень</summary><div class="scroll"><table id="equity-table"></table></div></details>
+</section>
+
+<section class="card chartcard">
+  <h2>Результат угод</h2>
+  <div class="sub">Чистий PnL кожної закритої угоди після комісій, USDT</div>
+  <div class="chart" id="tradebars"></div>
+</section>
+
+<section class="card chartcard">
+  <h2>Угоди</h2>
+  <div class="scroll"><table id="trades"></table></div>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Сигнали та дії</h2>
+    <div class="sub">Перевірка кожної 30-хв свічки в сесію Лондона та що бот зробив</div>
+    <div class="scroll"><table id="feed"></table></div>
+  </div>
+  <div class="card">
+    <h2>Помилки та попередження</h2>
+    <div class="sub">Збої зв'язку, сверки, захисту і зупинки</div>
+    <div class="scroll"><table id="problems"></table></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+'use strict';
+addEventListener('error', e => { const b = document.getElementById('banner'); if (b) { b.style.display = 'block'; b.textContent = 'Помилка сторінки: ' + e.message + ' (' + (e.lineno||'?') + ')'; } });
+const S = {data:null, range:0, sym:''};
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'style') n.style.cssText = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return n;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+// In-place DOM patch: only changed text/attributes are touched, so nothing blinks,
+// scroll positions and selection survive, and changed numbers get a short flash.
+const num = t => { const v = parseFloat(String(t).replace(/[^\d,−-]/g,'').replace(',','.').replace('−','-')); return isNaN(v) ? null : v; };
+function flash(node, before, after){
+  const host = node.parentElement && node.parentElement.closest('.fl'); if (!host) return;
+  const a = num(before), b = num(after); if (a == null || b == null || a === b) return;
+  host.classList.remove('flash-up','flash-down'); void host.offsetWidth; host.classList.add(b > a ? 'flash-up' : 'flash-down');
+}
+function morph(a, b){
+  if (a.nodeType === 3) { if (a.nodeValue !== b.nodeValue) { const old = a.nodeValue; a.nodeValue = b.nodeValue; flash(a, old, b.nodeValue); } return; }
+  const keep = a.classList ? [...a.classList].filter(c => c.startsWith('flash-')) : [];
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  for (const c of keep) a.classList.add(c);
+  patch(a, b);
+}
+function patch(a, b){
+  const bs = [...b.childNodes];
+  bs.forEach((bn, i) => { const an = a.childNodes[i];
+    if (!an) a.appendChild(bn);
+    else if (an.nodeType !== bn.nodeType || an.nodeName !== bn.nodeName) a.replaceChild(bn, an);
+    else morph(an, bn); });
+  while (a.childNodes.length > bs.length) a.removeChild(a.lastChild);
+}
+function put(box, ...nodes){
+  const tmp = box.namespaceURI === SVGNS ? document.createElementNS(SVGNS, 'g') : document.createElement(box.tagName);
+  for (const n of nodes.flat()) if (n != null) tmp.append(n);
+  patch(box, tmp);
+}
+const nowMs = () => S.data ? S.data.now + (Date.now() - S.fetched) : Date.now();
+function sv(tag, attrs){ const n = document.createElementNS(SVGNS, tag); for (const [k,v] of Object.entries(attrs||{})) n.setAttribute(k, v); return n; }
+
+const nf = (d=2) => new Intl.NumberFormat('uk-UA', {minimumFractionDigits:d, maximumFractionDigits:d});
+const f2 = x => x == null || isNaN(x) ? '—' : nf(2).format(x);
+const fp = x => x == null || isNaN(x) ? '—' : nf(x >= 1000 ? 2 : x >= 10 ? 2 : 4).format(x);
+const sgn = (x, d=2) => x == null || isNaN(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + nf(d).format(Math.abs(x));
+const pct = x => x == null ? '—' : nf(1).format(x*100) + '%';
+const cls = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+const tfmt = ms => new Date(ms).toLocaleString('uk-UA', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+const hfmt = ms => new Date(ms).toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'});
+function dur(ms){
+  if (ms == null) return '—'; ms = Math.max(0, ms);
+  const s = Math.floor(ms/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), x = s%60;
+  if (d) return `${d} д ${h} год`; if (h) return `${h} год ${m} хв`; if (m) return `${m} хв ${String(x).padStart(2,'0')} с`; return `${x} с`;
+}
+const short = s => s.replace('USDT','');
+
+// ---------- filters ----------
+function seg(id, key){
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of $(id).children) x.setAttribute('aria-pressed', x === b);
+    S[key] = key === 'range' ? +b.dataset.v : b.dataset.v; render();
+  });
+}
+seg('f-range','range'); seg('f-sym','sym');
+function inRange(ms){ return !S.range || ms >= S.data.now - S.range*86400000; }
+function inSym(s){ return !S.sym || s === S.sym; }
+
+// ---------- stats (client side so filters scope them) ----------
+function stats(tr){
+  const n = tr.length, wins = tr.filter(t => t.net > 0);
+  let eq = 0, peak = 0, dd = 0; for (const t of tr){ eq += t.net; peak = Math.max(peak, eq); dd = Math.min(dd, eq-peak); }
+  const rs = tr.map(t => t.r).filter(r => r != null);
+  const gl = -tr.filter(t => t.net <= 0).reduce((a,t) => a+t.net, 0);
+  return {n, wins:wins.length, wr: n ? wins.length/n : null, net: tr.reduce((a,t)=>a+t.net,0),
+          fees: tr.reduce((a,t)=>a+t.fee,0), avgR: rs.length ? rs.reduce((a,b)=>a+b,0)/rs.length : null,
+          pf: gl > 0 ? wins.reduce((a,t)=>a+t.net,0)/gl : null, dd};
+}
+
+// ---------- render ----------
+function symbolButtons(d){
+  const box = $('f-sym'); if (box.dataset.syms === d.symbols.join()) return; box.dataset.syms = d.symbols.join();
+  for (const s of d.symbols) box.append(el('button',{'data-v':s, 'aria-pressed':S.sym === s}, short(s)));
+  put($('subtitle'), 'Binance Demo · ' + d.symbols.length + ' інструментів');
+}
+function render(){
+  const d = S.data; if (!d) return;
+  symbolButtons(d);
+  renderLive(); renderEquity(d); renderBars(d); renderTrades(d); renderFeed(d); renderProblems(d);
+}
+function renderLive(){ const d = S.data; if (!d) return; renderHeader(d); renderKpis(d); renderPositions(d); renderConn(); }
+function renderConn(){
+  const d = S.data, age = d && d.exchange_updated ? nowMs() - d.exchange_updated : null;
+  let tone = 'good pulse', text = 'Live';
+  if (!S.live) { tone = 'crit'; text = 'Перепідключення…'; }
+  else if (age == null || age > 20000) { tone = 'warn'; text = 'Дані біржі ' + (age == null ? 'відсутні' : dur(age) + ' тому'); }
+  put($('conn'), el('span',{class:'pill'}, el('span',{class:'dot ' + tone}), el('span',{}, text)));
+}
+
+function renderHeader(d){
+  const now = nowMs(), svc = d.service.active, age = d.exchange_updated ? now - d.exchange_updated : null;
+  let tone = 'good', text = 'Бот працює';
+  if (svc === 'unknown') { tone = ''; text = 'Статус невідомий'; }
+  else if (svc !== 'active') { tone = 'crit'; text = svc === 'activating' ? 'Перезапуск…' : 'Бот зупинений'; }
+  else if (d.exchange_error) { tone = 'warn'; text = 'Працює · немає зв\'язку з біржею'; }
+  const st = $('status'); put(st, el('span',{class:'dot '+tone}), el('span',{}, text));
+  st.title = d.service.restarts ? `Автоперезапусків: ${d.service.restarts}` : '';
+  const ss = d.session;
+  put($('session'), ss.open
+    ? el('span',{}, 'Лондон відкритий до ', el('b',{}, hfmt(ss.close_ms)))
+    : el('span',{}, 'Лондон закритий', ss.next_open_ms ? [' · відкриття ', el('b',{}, tfmt(ss.next_open_ms))] : ''));
+  const msgs = [];
+  if (svc !== 'active' && svc !== 'unknown') msgs.push('Сервіс бота не працює (' + svc + '). Перевірте: v122ctl status / v122ctl log.');
+  if (d.exchange_error) msgs.push('Дашборд не отримує дані з Binance: ' + d.exchange_error);
+  if (age != null && age > 60000) msgs.push('Дані біржі застаріли на ' + dur(age) + '.');
+  if (!S.live) msgs.push('Немає з\'єднання з сервером дашборда, перепідключаюсь…');
+  if (ss.open && d.last_scan && now - d.last_scan > 40*60000) msgs.push('Під час сесії бот не перевіряв свічки ' + dur(now - d.last_scan) + '.');
+  const b = $('banner'); b.style.display = msgs.length ? 'block' : 'none'; put(b, msgs.map(m => el('div',{}, m)));
+}
+
+function tick(){
+  const d = S.data; if (!d) return;
+  const now = nowMs(); let nb = d.session.next_bar_ms; while (nb <= now) nb += 1800000;
+  // The bot only checks candles while London is open; when closed, count down to the first check at the open.
+  const ss = d.session, closed = !ss.open || nb > ss.close_ms;
+  if (closed && ss.next_open_ms > now) { $('nextlabel').textContent = 'Перша перевірка через'; $('nextbar').textContent = dur(ss.next_open_ms - now); }
+  else if (closed) { $('nextlabel').textContent = 'Перевірок сьогодні більше немає'; $('nextbar').textContent = ''; }
+  else { $('nextlabel').textContent = 'Наступна перевірка через'; $('nextbar').textContent = dur(nb - now); }
+  renderHeader(d); renderPositions(d); renderConn();
+}
+setInterval(tick, 1000);
+
+function tile(label, value, delta, dcls){
+  return el('div',{class:'card tile'}, el('div',{class:'label'}, label), el('div',{}, el('span',{class:'value fl '+(dcls||'')}, value)), el('div',{class:'delta'}, delta||' '));
+}
+function renderKpis(d){
+  const ex = d.exchange, tr = d.trades.filter(t => inRange(t.close) && inSym(t.symbol)), s = stats(tr);
+  const start = d.wallet_start, wal = ex ? ex.wallet : null, eq = ex ? ex.wallet + ex.unrealized : null;
+  const chg = wal != null && start != null ? wal - start : null;
+  const scope = (S.range ? 'за період' : 'за весь час') + (S.sym ? ' · ' + short(S.sym) : '');
+  put($('kpis'),
+    tile('Баланс USDT', f2(wal), chg == null ? 'старт —' : el('span',{class:cls(chg)}, sgn(chg) + ' від старту')),
+    tile('Нереалізований PnL', ex ? sgn(ex.unrealized) : '—', eq != null ? 'капітал ' + f2(eq) : '', ex ? cls(ex.unrealized) : ''),
+    tile('Чистий PnL угод', sgn(s.net), 'комісії ' + f2(s.fees) + ' · ' + scope, cls(s.net)),
+    tile('Угод · winrate', s.n ? `${s.n} · ${pct(s.wr)}` : '0', s.n ? `${s.wins} прибуткових` : 'ще немає закритих угод'),
+    tile('Середній R', s.avgR == null ? '—' : sgn(s.avgR), s.pf == null ? 'profit factor —' : 'profit factor ' + nf(2).format(s.pf), cls(s.avgR)),
+    tile('Макс. просадка', s.n ? sgn(s.dd) : '—', 'за кривою закритих угод', s.dd < 0 ? 'down' : ''),
+  );
+}
+
+function ladder(side, sl, tp, entry, mark, W){
+  const svg = sv('svg',{viewBox:`0 0 ${W} 46`, height:46});
+  const lo = Math.min(sl, tp, mark), hi = Math.max(sl, tp, mark), pad = (hi-lo)*0.04 || 1;
+  const X = v => 4 + (v - (lo-pad)) / ((hi+pad) - (lo-pad)) * (W - 8);
+  const anchor = v => X(v) < 60 ? 'start' : X(v) > W - 60 ? 'end' : 'middle';
+  svg.append(sv('rect',{x:Math.min(X(sl),X(entry)), y:20, width:Math.abs(X(entry)-X(sl)), height:6, rx:3, fill:'var(--neg)', opacity:.35}));
+  svg.append(sv('rect',{x:Math.min(X(tp),X(entry)), y:20, width:Math.abs(X(tp)-X(entry)), height:6, rx:3, fill:'var(--pos)', opacity:.35}));
+  const mk = (v, lab, top, strong) => {
+    svg.append(sv('line',{x1:X(v), x2:X(v), y1:16, y2:30, stroke: strong ? 'var(--ink)' : 'var(--ink2)', 'stroke-width':strong?2:1}));
+    const t = sv('text',{x:X(v), y: top ? 10 : 44, 'text-anchor':anchor(v), fill:'var(--ink2)', 'font-size':11}); t.textContent = lab; svg.append(t);
+  };
+  mk(sl, 'SL ' + fp(sl), false); mk(tp, 'TP ' + fp(tp), false); mk(entry, 'вхід', false, true);
+  svg.append(sv('circle',{cx:X(mark), cy:23, r:5, fill:'var(--ink)', stroke:'var(--surface)', 'stroke-width':2}));
+  const t = sv('text',{x:X(mark), y:10, 'text-anchor':anchor(mark), fill:'var(--ink)', 'font-size':11, 'font-weight':600}); t.textContent = 'ціна ' + fp(mark); svg.append(t);
+  return el('div',{class:'ladder'}, svg);
+}
+
+function renderPositions(d){
+  const box = $('positions'), cols = getComputedStyle(box).gridTemplateColumns.split(' ').length || 1;
+  const LW = Math.max(240, Math.floor((box.clientWidth - 12*(cols-1)) / cols) - 32);
+  const cards = d.symbols.filter(inSym).map(s => {
+    const ex = d.exchange && d.exchange.symbols[s], st = d.active[s], lev = d.leverage[s];
+    const pos = ex && ex.position, entryOrder = ex && st && ex.orders.find(o => o.cid === st.cid);
+    const last = [...d.feed].reverse().find(f => f.symbol === s && (f.event === 'SIGNAL' || f.event === 'NO_SIGNAL'));
+    const head = (tag) => el('div',{class:'pos-head'}, el('span',{class:'sym'}, s, el('span',{class:'muted', style:'font-weight:400;font-size:12px;margin-left:8px'}, `x${lev} isolated`)), tag);
+    if (pos) {
+      const side = pos.amt > 0 ? 'LONG' : 'SHORT';
+      const sl = ex.algos.find(a => /STOP/.test(a.type||'') || /-SL$/.test(a.cid||'')), tp = ex.algos.find(a => /PROFIT/.test(a.type||'') || /-TP$/.test(a.cid||''));
+      const held = st && st.filled_at ? nowMs() - st.filled_at : null;
+      return el('div',{class:'card'}, head(el('span',{class:'tag'}, side)),
+        el('div',{class:'kv'},
+          el('div',{}, el('span',{}, 'Обсяг'), el('b',{}, Math.abs(pos.amt))),
+          el('div',{}, el('span',{}, 'Вхід'), el('b',{}, fp(pos.entry))),
+          el('div',{}, el('span',{}, 'Ціна (mark)'), el('b',{class:'fl'}, fp(ex.mark))),
+          el('div',{}, el('span',{}, 'PnL'), el('b',{class:'fl '+cls(pos.upnl)}, sgn(pos.upnl)))),
+        sl && tp ? ladder(side, sl.trigger, tp.trigger, pos.entry, ex.mark, LW) : el('div',{class:'empty down'}, '⚠ Захисні SL/TP не знайдені на біржі'),
+        el('div',{class:'sub', style:'margin-top:6px'}, held != null ? `Утримання ${dur(held)} з 2 год (примусове закриття)` : 'Утримання —'),
+        held != null ? el('div',{class:'meter'}, el('i',{style:`width:${Math.min(100, held/d.hold_ms*100)}%`})) : null);
+    }
+    if (st) {
+      return el('div',{class:'card'}, head(el('span',{class:'tag'}, 'Ордер на вхід')),
+        el('div',{class:'kv'},
+          el('div',{}, el('span',{}, 'Напрям'), el('b',{}, st.side > 0 ? 'LONG' : 'SHORT')),
+          el('div',{}, el('span',{}, 'Ліміт'), el('b',{}, fp(+st.entry))),
+          el('div',{}, el('span',{}, 'Обсяг'), el('b',{}, st.qty)),
+          el('div',{}, el('span',{}, 'Ціна (mark)'), el('b',{class:'fl'}, ex ? fp(ex.mark) : '—'))),
+        el('div',{class:'sub', style:'margin-top:10px'}, entryOrder ? `Статус ${entryOrder.status} · скасування через ${dur(st.expiry - nowMs())}` : 'Завершення циклу…'));
+    }
+    return el('div',{class:'card'}, head(el('span',{class:'tag'}, 'Без позиції')),
+      el('div',{class:'kv'},
+        el('div',{}, el('span',{}, 'Ціна (mark)'), el('b',{class:'fl'}, ex ? fp(ex.mark) : '—')),
+        el('div',{}, el('span',{}, 'Остання перевірка'), el('b',{}, last ? hfmt(last.ms) : '—')),
+        el('div',{style:'grid-column:span 2'}, el('span',{}, 'Результат'), el('b',{style:'font-weight:500'}, last ? (last.event === 'SIGNAL' ? 'Сигнал' : (last.reason || 'Без сигналу')) : 'Ще не перевіряв'))));
+  });
+  put($('positions'), cards);
+}
+
+// ---------- equity line ----------
+function niceTicks(lo, hi, n){
+  const span = hi - lo || Math.abs(hi) || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1,2,2.5,5,10].map(m => m*mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(lo/step)*step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+function renderEquity(d){
+  const key = [S.range, d.balance.length, d.balance.length && d.balance[d.balance.length-1].ms, d.wallet_start, $('equity').clientWidth].join('|');
+  if (key === S.eqKey) return; S.eqKey = key;
+  const box = $('equity'), pts = d.balance.filter(p => inRange(p.ms)).map(p => ({ms:p.ms, v:p.wallet + p.unrealized, w:p.wallet, u:p.unrealized}));
+  const tbl = $('equity-table');
+  put(tbl, el('thead',{}, el('tr',{}, el('th',{},'Час'), el('th',{class:'num'},'Баланс'), el('th',{class:'num'},'Нереаліз.'), el('th',{class:'num'},'Капітал'))),
+    el('tbody',{}, pts.slice(-200).reverse().map(p => el('tr',{}, el('td',{}, tfmt(p.ms)), el('td',{class:'num'}, f2(p.w)), el('td',{class:'num'}, sgn(p.u)), el('td',{class:'num'}, f2(p.v))))));
+  if (pts.length < 2) { box.replaceChildren(el('div',{class:'empty'}, 'Історія накопичується — точка кожні 5 хвилин.')); return; }
+  const W = box.clientWidth || 800, H = 240, m = {l:56, r:16, t:12, b:24};
+  const xs = pts.map(p => p.ms), vs = pts.map(p => p.v); if (d.wallet_start != null) vs.push(d.wallet_start);
+  let lo = Math.min(...vs), hi = Math.max(...vs); const padv = (hi-lo)*0.1 || 5; lo -= padv; hi += padv;
+  const x0 = xs[0], x1 = xs[xs.length-1];
+  const X = t => m.l + (t - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const svg = sv('svg',{viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':'Графік капіталу'});
+  for (const v of niceTicks(lo, hi, 4)) {
+    svg.append(sv('line',{x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'var(--grid)', 'stroke-width':1}));
+    const t = sv('text',{x:m.l-8, y:Y(v)+4, 'text-anchor':'end'}); t.textContent = nf(v % 1 ? 1 : 0).format(v); svg.append(t);
+  }
+  const ticks = 5; for (let i = 0; i <= ticks; i++) {
+    const ms = x0 + (x1-x0)*i/ticks, t = sv('text',{x:X(ms), y:H-6, 'text-anchor': i===0?'start':i===ticks?'end':'middle'});
+    t.textContent = (x1 - x0 > 2*86400000) ? new Date(ms).toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'}) : hfmt(ms); svg.append(t);
+  }
+  if (d.wallet_start != null) {
+    svg.append(sv('line',{x1:m.l, x2:W-m.r, y1:Y(d.wallet_start), y2:Y(d.wallet_start), stroke:'var(--axis)', 'stroke-width':1}));
+    const t = sv('text',{x:W-m.r, y:Y(d.wallet_start)-5, 'text-anchor':'end'}); t.textContent = 'старт ' + f2(d.wallet_start); svg.append(t);
+  }
+  const path = pts.map((p,i) => (i?'L':'M') + X(p.ms).toFixed(1) + ',' + Y(p.v).toFixed(1)).join('');
+  svg.append(sv('path',{d: path + `L${X(x1)},${H-m.b}L${X(x0)},${H-m.b}Z`, fill:'var(--series)', opacity:.1}));
+  svg.append(sv('path',{d:path, fill:'none', stroke:'var(--series)', 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+  const last = pts[pts.length-1];
+  svg.append(sv('circle',{cx:X(last.ms), cy:Y(last.v), r:4, fill:'var(--series)', stroke:'var(--surface)', 'stroke-width':2}));
+  const cross = sv('line',{y1:m.t, y2:H-m.b, stroke:'var(--axis)', 'stroke-width':1, opacity:0}); svg.append(cross);
+  const hov = sv('circle',{r:4, fill:'var(--series)', stroke:'var(--surface)', 'stroke-width':2, opacity:0}); svg.append(hov);
+  const hit = sv('rect',{x:m.l, y:0, width:W-m.l-m.r, height:H, fill:'transparent', tabindex:0}); svg.append(hit);
+  const tip = el('div',{class:'tip'});
+  const show = i => {
+    const p = pts[i], cx = X(p.ms), cy = Y(p.v);
+    cross.setAttribute('x1',cx); cross.setAttribute('x2',cx); cross.setAttribute('opacity',1);
+    hov.setAttribute('cx',cx); hov.setAttribute('cy',cy); hov.setAttribute('opacity',1);
+    tip.replaceChildren(el('b',{}, f2(p.v) + ' USDT'), el('span',{}, `баланс ${f2(p.w)} · нереаліз. ${sgn(p.u)}`), el('div',{class:'muted'}, tfmt(p.ms)));
+    tip.style.opacity = 1; const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(0, cx/W*box.clientWidth - tw/2), box.clientWidth - tw) + 'px'; tip.style.top = Math.max(0, cy - 70) + 'px';
+  };
+  const near = clientX => { const r = svg.getBoundingClientRect(), t = x0 + ((clientX - r.left)/r.width*W - m.l)/(W-m.l-m.r)*(x1-x0);
+    let bi = 0, bd = Infinity; pts.forEach((p,i) => { const dd = Math.abs(p.ms - t); if (dd < bd) { bd = dd; bi = i; } }); return bi; };
+  let ki = pts.length - 1;
+  hit.addEventListener('pointermove', e => show(ki = near(e.clientX)));
+  hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; cross.setAttribute('opacity',0); hov.setAttribute('opacity',0); });
+  hit.addEventListener('focus', () => show(ki));
+  hit.addEventListener('blur', () => { tip.style.opacity = 0; cross.setAttribute('opacity',0); hov.setAttribute('opacity',0); });
+  hit.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(ki = Math.max(0, ki-1)); if (e.key === 'ArrowRight') show(ki = Math.min(pts.length-1, ki+1)); });
+  box.replaceChildren(svg, tip);
+}
+
+// ---------- per-trade bars (diverging around zero) ----------
+function renderBars(d){
+  const key = [S.range, S.sym, d.trades.length, d.trades.length && d.trades[d.trades.length-1].close, $('tradebars').clientWidth].join('|');
+  if (key === S.barKey) return; S.barKey = key;
+  const box = $('tradebars'), tr = d.trades.filter(t => inRange(t.close) && inSym(t.symbol));
+  if (!tr.length) { box.replaceChildren(el('div',{class:'empty'}, 'Закритих угод ще немає.')); return; }
+  const W = box.clientWidth || 800, H = 200, m = {l:56, r:16, t:16, b:22};
+  const vals = tr.map(t => t.net); let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const p = (hi-lo)*.1 || 1; lo -= lo < 0 ? p : 0; hi += hi > 0 ? p : 0;
+  const Y = v => m.t + (hi - v)/(hi - lo)*(H - m.t - m.b), band = (W - m.l - m.r)/tr.length, bw = Math.max(2, Math.min(24, band - 2));
+  const svg = sv('svg',{viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':'PnL угод'});
+  for (const v of niceTicks(lo, hi, 4)) {
+    svg.append(sv('line',{x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width':1}));
+    const t = sv('text',{x:m.l-8, y:Y(v)+4, 'text-anchor':'end'}); t.textContent = nf(Math.abs(v) < 10 && v % 1 ? 1 : 0).format(v); svg.append(t);
+  }
+  const tip = el('div',{class:'tip'});
+  tr.forEach((t, i) => {
+    const cx = m.l + band*i + band/2, y0 = Y(0), y1 = Y(t.net), h = Math.max(1, Math.abs(y1 - y0)), up = t.net >= 0, r = Math.min(4, h/2, bw/2);
+    const x = cx - bw/2, top = up ? y0 - h : y0;
+    const dpath = up
+      ? `M${x},${y0}V${top+r}Q${x},${top} ${x+r},${top}H${x+bw-r}Q${x+bw},${top} ${x+bw},${top+r}V${y0}Z`
+      : `M${x},${y0}V${top+h-r}Q${x},${top+h} ${x+r},${top+h}H${x+bw-r}Q${x+bw},${top+h} ${x+bw},${top+h-r}V${y0}Z`;
+    const bar = sv('path',{d:dpath, fill: up ? 'var(--pos)' : 'var(--neg)'}); svg.append(bar);
+    const hit = sv('rect',{x:m.l + band*i, y:m.t, width:band, height:H-m.t-m.b, fill:'transparent', tabindex:0}); svg.append(hit);
+    const on = () => { bar.setAttribute('opacity', .75);
+      tip.replaceChildren(el('b',{}, sgn(t.net) + ' USDT'), el('span',{}, `${short(t.symbol)} ${t.side} · ${t.reason}${t.r != null ? ' · ' + sgn(t.r) + 'R' : ''}`), el('div',{class:'muted'}, tfmt(t.close)));
+      tip.style.opacity = 1; const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(0, cx/W*box.clientWidth - tw/2), box.clientWidth - tw) + 'px'; tip.style.top = Math.max(0, Math.min(y0,y1) - 64) + 'px'; };
+    const off = () => { bar.removeAttribute('opacity'); tip.style.opacity = 0; };
+    hit.addEventListener('pointerenter', on); hit.addEventListener('focus', on); hit.addEventListener('pointerleave', off); hit.addEventListener('blur', off);
+  });
+  const legend = el('div',{class:'sub', style:'display:flex;gap:14px;margin-top:4px'},
+    el('span',{}, el('span',{style:'display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--pos);margin-right:5px;vertical-align:-1px'}), 'прибуток'),
+    el('span',{}, el('span',{style:'display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--neg);margin-right:5px;vertical-align:-1px'}), 'збиток'));
+  box.replaceChildren(svg, tip, legend);
+}
+
+function renderTrades(d){
+  const tr = d.trades.filter(t => inRange(t.close) && inSym(t.symbol)).slice().reverse();
+  const head = el('thead',{}, el('tr',{}, ...['Закрито','Інструмент','Напрям','Обсяг','Вхід','Вихід','SL','TP','Причина','PnL','Комісія','Чистий','R'].map((h,i) => el('th',{class: i>=3 && i!==8 ? 'num' : null}, h))));
+  const body = el('tbody',{}, tr.length ? tr.map(t => el('tr',{},
+    el('td',{}, tfmt(t.close)), el('td',{}, short(t.symbol)), el('td',{}, t.side), el('td',{class:'num'}, t.qty),
+    el('td',{class:'num'}, fp(t.entry)), el('td',{class:'num'}, fp(t.exit)), el('td',{class:'num muted'}, fp(t.sl)), el('td',{class:'num muted'}, fp(t.tp)),
+    el('td',{}, t.reason), el('td',{class:'num '+cls(t.pnl)}, sgn(t.pnl)), el('td',{class:'num muted'}, f2(t.fee) + (t.fee_other ? '*' : '')),
+    el('td',{class:'num '+cls(t.net)}, el('b',{}, sgn(t.net))), el('td',{class:'num '+cls(t.r)}, t.r == null ? '—' : sgn(t.r))))
+    : el('tr',{}, el('td',{colspan:13, class:'empty'}, 'Закритих угод ще немає. Угода з\'являється тут після завершення циклу (позицію закрито).')));
+  put($('trades'), head, body);
+}
+
+const EVLAB = {SIGNAL:['Сигнал','sig'], NO_SIGNAL:['Без сигналу',''], SKIP_BUDGET:['Пропуск: бюджет','skip'], SKIP_SIZE:['Пропуск: обсяг','skip'],
+  SKIP_MARKETABLE:['Пропуск: ціна пішла','skip'], ENTRY_SENT:['Ордер на вхід','sig'], FILL:['Виконано','ok'], PROTECT:['SL/TP','ok'], EXIT_SENT:['Вихід за часом','skip'], CYCLE_DONE:['Цикл завершено','ok']};
+function renderFeed(d){
+  const rows = d.feed.filter(f => inRange(f.ms) && inSym(f.symbol)).slice(-200).reverse();
+  put($('feed'), el('thead',{}, el('tr',{}, el('th',{},'Час'), el('th',{},'Інстр.'), el('th',{},'Подія'), el('th',{},'Деталі'))),
+    el('tbody',{}, rows.length ? rows.map(f => { const [lab, c] = EVLAB[f.event] || [f.event,''];
+      return el('tr',{}, el('td',{}, tfmt(f.ms)), el('td',{}, short(f.symbol)), el('td',{}, el('span',{class:'ev '+c}, lab)),
+        el('td',{}, f.reason ? el('div',{}, f.reason) : null, el('div',{class:'det'}, f.detail))); })
+      : el('tr',{}, el('td',{colspan:4, class:'empty'}, 'Подій ще немає. Бот перевіряє свічки лише коли Лондонська біржа відкрита.'))));
+}
+function renderProblems(d){
+  const rows = d.problems.filter(f => inRange(f.ms) && (!f.symbol || inSym(f.symbol))).slice().reverse();
+  put($('problems'), el('thead',{}, el('tr',{}, el('th',{},'Час'), el('th',{},'Подія'), el('th',{},'Деталі'))),
+    el('tbody',{}, rows.length ? rows.map(f => el('tr',{}, el('td',{}, tfmt(f.ms)),
+        el('td',{}, el('span',{class:'ev ' + (/ERROR/.test(f.event) ? 'bad' : 'skip')}, f.event)), el('td',{class:'det'}, (f.symbol ? f.symbol + ' · ' : '') + f.detail)))
+      : el('tr',{}, el('td',{colspan:3, class:'empty'}, '✓ Помилок немає'))));
+}
+
+// ---------- data: server pushes changes (SSE); browser reconnects by itself ----------
+function connect(){
+  const es = new EventSource('/api/stream');
+  es.addEventListener('full', e => { S.data = JSON.parse(e.data); S.fetched = Date.now(); S.live = true; render(); tick(); });
+  es.addEventListener('live', e => { if (!S.data) return; Object.assign(S.data, JSON.parse(e.data)); S.fetched = Date.now(); S.live = true; renderLive(); });
+  es.onopen = () => { S.live = true; renderConn(); };
+  es.onerror = () => { S.live = false; if (S.data) renderLive(); else { const st = $('status'); put(st, el('span',{class:'dot crit'}), el('span',{}, 'Сервер недоступний')); } };
+}
+connect();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+</script>
+</body>
+</html>

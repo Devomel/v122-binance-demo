@@ -1,0 +1,28 @@
+[Unit]
+Description=V12.2 London bot (Binance DEMO only)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=v122
+WorkingDirectory=/opt/v122
+EnvironmentFile=/etc/v122/keys.env
+Environment=V122_CONFIRM=DEMO
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONWARNINGS=ignore::DeprecationWarning
+ExecStart=/opt/v122/.venv/bin/python /opt/v122/v122_demo.py --trade
+# Crash/network error -> restart in 60 s. Clean STOP_COMPLETE (exit 0) -> stays stopped.
+Restart=on-failure
+RestartSec=60
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/v122
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

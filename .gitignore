@@ -1,0 +1,20 @@
+# secrets
+,env
+.env
+*.env
+keys.env
+# local env / caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+# runtime data / logs
+events.csv
+*.log
+state*.json
+dashboard/data/
+**/dashboard/data/
+# not needed (new pairs already in code)
+*.zip
+download_v122_new_pairs.py
+v122_new_pairs_data/

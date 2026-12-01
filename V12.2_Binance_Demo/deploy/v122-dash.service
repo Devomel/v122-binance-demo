@@ -1,0 +1,27 @@
+[Unit]
+Description=V12.2 dashboard (read-only, localhost:8080)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=v122
+WorkingDirectory=/opt/v122/dashboard
+EnvironmentFile=/etc/v122/keys.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONWARNINGS=ignore
+Environment=V122_ROOT=/opt/v122
+Environment=V122_DASH_DATA=/opt/v122/dashboard/data
+ExecStart=/opt/v122/.venv/bin/python /opt/v122/dashboard/server.py
+Restart=always
+RestartSec=10
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/v122/dashboard/data
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
